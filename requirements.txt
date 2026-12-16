@@ -1,0 +1,11 @@
+# PyTorch con CUDA 12.8 (necesario para GPUs RTX serie 50):
+#   python -m pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cu128
+torch==2.11.0+cu128
+gymnasium==1.4.0
+# ale-py 0.10.1: las versiones 0.12 y 0.9 las bloquea el Control de aplicaciones de Windows en mi equipo
+ale-py==0.10.1
+opencv-python==5.1.0.95
+numpy==2.5.5
+matplotlib==3.11.2
+pandas==3.1.2
+PyYAML==6.0.5

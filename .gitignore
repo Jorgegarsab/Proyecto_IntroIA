@@ -1,0 +1,5 @@
+venv/
+__pycache__/
+*.pyc
+# Checkpoints intermedios pesados (los modelos finales sí se suben)
+checkpoints/
