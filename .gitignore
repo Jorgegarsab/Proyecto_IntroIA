@@ -3,5 +3,5 @@ __pycache__/
 *.pyc
 # Checkpoints intermedios pesados (los modelos finales sÃ­ se suben)
 checkpoints/
-# Modelos del barrido (solo se suben los de la comparación final)
+# Modelos del barrido (solo se suben los de la comparacion final)
 resultados/barrido/*/modelo_*.pt
