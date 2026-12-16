@@ -184,6 +184,11 @@ def entrenar(cfg_env, cfg, doble, semilla, carpeta):
     optimizador = torch.optim.Adam(red.parameters(), lr=cfg["lr"])
     memoria = Memoria(cfg["tamano_memoria"], env.observation_space.shape)
 
+    # Copias intermedias del modelo en checkpoints/ (no se suben a GitHub por tamaño)
+    carpeta_ckpt = Path("checkpoints") / carpeta.name
+    carpeta_ckpt.mkdir(parents=True, exist_ok=True)
+    torch.save(red.state_dict(), carpeta_ckpt / f"modelo_s{semilla}_paso0.pt")  # sin entrenar
+
     historial, evaluaciones = [], []
     s, _ = env.reset(seed=semilla)
     retorno_ep, pasos_ep, n_ep = 0.0, 0, 0
@@ -218,6 +223,10 @@ def entrenar(cfg_env, cfg, doble, semilla, carpeta):
                 perdida, q_media = actualizar_red(red, red_obj, optimizador, memoria, cfg, doble)
             if paso % cfg["actualizar_objetivo_cada"] == 0:
                 red_obj.load_state_dict(red.state_dict())
+
+        # --- copia intermedia del modelo
+        if paso % cfg["guardar_modelo_cada"] == 0:
+            torch.save(red.state_dict(), carpeta_ckpt / f"modelo_s{semilla}_paso{paso}.pt")
 
         # --- evaluación intermedia con ε = 0 (no afecta al entrenamiento)
         if paso % cfg["evaluar_cada"] == 0:

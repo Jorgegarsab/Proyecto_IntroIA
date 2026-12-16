@@ -28,3 +28,4 @@ dqn:
   evaluar_cada: 50000        # cada cuántos pasos se evalúa con epsilon = 0
   episodios_evaluacion: 5    # episodios en cada evaluación intermedia
   episodios_evaluacion_final: 10
+  guardar_modelo_cada: 250000  # copias intermedias del modelo (para ver su evolución)
