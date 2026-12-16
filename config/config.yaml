@@ -29,3 +29,13 @@ dqn:
   episodios_evaluacion: 5    # episodios en cada evaluación intermedia
   episodios_evaluacion_final: 10
   guardar_modelo_cada: 250000  # copias intermedias del modelo (para ver su evolución)
+
+# Barrido de hiperparámetros: se cambia UNO cada vez y el resto queda como en 'dqn'
+barrido:
+  metodo: "dqn"              # el barrido se hace con DQN; los valores elegidos se usan en los dos
+  semilla: 0
+  pasos_totales: 250000      # presupuesto reducido para que quepa en el tiempo disponible
+  procesos_en_paralelo: 3    # entrenamientos a la vez en la GPU
+  parametros:
+    lr: [0.000025, 0.00005, 0.0001, 0.00025, 0.0005]
+    actualizar_objetivo_cada: [250, 500, 1000, 2500, 5000]
