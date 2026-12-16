@@ -1,0 +1,6 @@
+paso    50000 | ε 0.01 | entren. (últ. 20)  401.1 | eval ε=0  285.6 | Q  0.98 | 350 pasos/s
+paso   100000 | ε 0.01 | entren. (últ. 20)  435.8 | eval ε=0  378.0 | Q  2.29 | 345 pasos/s
+paso   150000 | ε 0.01 | entren. (últ. 20)  540.6 | eval ε=0  415.8 | Q  3.88 | 344 pasos/s
+paso   200000 | ε 0.01 | entren. (últ. 20)  532.8 | eval ε=0  390.6 | Q  6.00 | 332 pasos/s
+paso   250000 | ε 0.01 | entren. (últ. 20)  629.9 | eval ε=0  570.8 | Q  6.25 | 334 pasos/s
+Evaluación final (ε=0, 10 episodios): 710.3 ± 87.0  |  12.5 min

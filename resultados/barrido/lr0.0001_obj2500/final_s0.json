@@ -1,0 +1,37 @@
+{
+  "metodo": "dqn",
+  "semilla": 0,
+  "retornos_eval_final": [
+    714.0,
+    462.0,
+    483.0,
+    651.0,
+    567.0,
+    609.0,
+    441.0,
+    609.0,
+    609.0,
+    703.0
+  ],
+  "retorno_medio": 584.8,
+  "retorno_std": 91.23683466670684,
+  "minutos_entrenamiento": 11.396276406447093,
+  "dispositivo": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "hiperparametros": {
+    "pasos_totales": 250000,
+    "gamma": 0.99,
+    "lr": 0.0001,
+    "tamano_memoria": 100000,
+    "tamano_lote": 32,
+    "inicio_aprendizaje": 20000,
+    "entrenar_cada": 4,
+    "actualizar_objetivo_cada": 2500,
+    "epsilon_inicial": 1.0,
+    "epsilon_final": 0.01,
+    "fraccion_exploracion": 0.1,
+    "evaluar_cada": 50000,
+    "episodios_evaluacion": 5,
+    "episodios_evaluacion_final": 10,
+    "guardar_modelo_cada": 250000
+  }
+}
