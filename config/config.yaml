@@ -39,3 +39,13 @@ barrido:
   parametros:
     lr: [0.000025, 0.00005, 0.0001, 0.00025, 0.0005]
     actualizar_objetivo_cada: [250, 500, 1000, 2500, 5000]
+
+# Comparación final DQN vs Double DQN. Usa la sección 'dqn' cambiando solo los
+# hiperparámetros elegidos en el barrido (mejor retorno final con ε = 0)
+final:
+  metodos: ["dqn", "ddqn"]
+  semillas: [0, 1, 2]
+  procesos_en_paralelo: 3
+  hiperparametros_elegidos:
+    lr: 0.00025                    # mejor del barrido: 710 ± 87
+    actualizar_objetivo_cada: 5000 # mejor del barrido: 590 ± 157
