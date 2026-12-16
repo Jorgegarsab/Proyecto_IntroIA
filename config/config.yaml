@@ -11,3 +11,20 @@ exploracion:
   semillas: [0, 1, 2, 3, 4]   # semillas para el agente aleatorio
   episodios_por_semilla: 10
   episodios_accion_fija: 3    # episodios para cada política "siempre la misma acción"
+
+# Hiperparámetros de DQN y Double DQN (los dos usan los mismos)
+dqn:
+  pasos_totales: 1000000     # presupuesto fijo de pasos del agente por ejecución
+  gamma: 0.99                # factor de descuento
+  lr: 0.0001                 # tasa de aprendizaje (Adam)
+  tamano_memoria: 100000     # transiciones que caben en la memoria de repetición
+  tamano_lote: 32            # transiciones por actualización
+  inicio_aprendizaje: 20000  # pasos jugando al azar antes de entrenar
+  entrenar_cada: 4           # una actualización de la red cada 4 pasos
+  actualizar_objetivo_cada: 1000  # pasos entre copias red online -> red objetivo
+  epsilon_inicial: 1.0
+  epsilon_final: 0.01
+  fraccion_exploracion: 0.1  # epsilon baja linealmente durante el 10 % de los pasos
+  evaluar_cada: 50000        # cada cuántos pasos se evalúa con epsilon = 0
+  episodios_evaluacion: 5    # episodios en cada evaluación intermedia
+  episodios_evaluacion_final: 10
