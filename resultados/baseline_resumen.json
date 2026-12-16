@@ -1,0 +1,13 @@
+{
+  "aleatorio": {
+    "episodios": 50,
+    "retorno_medio": 245.7,
+    "retorno_std": 75.08994606470296,
+    "pasos_medios": 567.7
+  },
+  "mejor_accion_fija": {
+    "accion": "UP",
+    "retorno_medio": 294.0
+  },
+  "pasos_por_segundo": 1000.1262012990962
+}

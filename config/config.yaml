@@ -1,0 +1,13 @@
+# Configuración común del proyecto (la leen todos los scripts)
+
+entorno:
+  id: "ALE/Assault-v5"     # juego de Atari
+  frame_skip: 4            # el agente decide 1 de cada 4 fotogramas
+  tamano_imagen: 84        # la imagen se reduce a 84x84 en gris
+  frames_apilados: 4       # el estado son las 4 últimas imágenes
+  sticky_actions: 0.25     # prob. de repetir la acción anterior (por defecto en v5)
+
+exploracion:
+  semillas: [0, 1, 2, 3, 4]   # semillas para el agente aleatorio
+  episodios_por_semilla: 10
+  episodios_accion_fija: 3    # episodios para cada política "siempre la misma acción"
