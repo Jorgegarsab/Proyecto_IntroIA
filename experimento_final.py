@@ -7,8 +7,11 @@ Los dos métodos usan exactamente la misma configuración (comparación justa).
 Uso:
   python experimento_final.py            # 6 entrenamientos de 1 M de pasos (~2 h)
   python experimento_final.py --prueba   # comprobación rápida (~1 min)
+  python experimento_final.py --validacion   # validación del barrido: DQN con la
+                                             # configuración por defecto (~50 min)
 
 Resultados: resultados/final/<metodo>/  (historial, evaluaciones, modelo y final_s<semilla>.json)
+            resultados/validacion/<metodo>_defecto/  (con --validacion)
 """
 import argparse
 import contextlib
@@ -36,6 +39,8 @@ def ejecutar_uno(nombre, cfg_env, cfg, doble, semilla, carpeta):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--prueba", action="store_true", help="ejecución corta para comprobar")
+    parser.add_argument("--validacion", action="store_true",
+                        help="entrena DQN con la configuración por defecto (sección validacion)")
     args = parser.parse_args()
 
     with open("config/config.yaml", encoding="utf-8") as f:
@@ -44,10 +49,17 @@ if __name__ == "__main__":
     cfg = copy.deepcopy(config["dqn"])
     cfg.update(cfg_final["hiperparametros_elegidos"])     # valores del barrido
     carpeta_base = Path("resultados") / "final"
+    sufijo = ""                                           # nombre de la subcarpeta: <metodo><sufijo>
+    if args.validacion:
+        # Misma configuración, pero con los hiperparámetros por defecto
+        cfg_final = config["validacion"]
+        cfg.update(cfg_final["hiperparametros"])
+        carpeta_base = Path("resultados") / "validacion"
+        sufijo = "_defecto"   # también da un nombre distinto a la carpeta de checkpoints
     if args.prueba:
         cfg.update(pasos_totales=3000, inicio_aprendizaje=1000, evaluar_cada=3000,
                    episodios_evaluacion=1, episodios_evaluacion_final=2)
-        carpeta_base = Path("resultados") / "final_prueba"
+        carpeta_base = Path(str(carpeta_base) + "_prueba")
 
     # Evita que Windows suspenda el equipo mientras dura el experimento
     # (solo mientras este programa está abierto; no cambia ninguna configuración)
@@ -59,14 +71,15 @@ if __name__ == "__main__":
     # haya de los dos métodos
     trabajos = [(m, s) for s in cfg_final["semillas"] for m in cfg_final["metodos"]]
     pendientes = [(m, s) for m, s in trabajos
-                  if not (carpeta_base / m / f"final_s{s}.json").exists()]
+                  if not (carpeta_base / f"{m}{sufijo}" / f"final_s{s}.json").exists()]
     print(f"{len(trabajos)} entrenamientos de {cfg['pasos_totales']} pasos | "
           f"pendientes: {len(pendientes)} | {cfg_final['procesos_en_paralelo']} a la vez")
     print(f"lr = {cfg['lr']} | red objetivo cada {cfg['actualizar_objetivo_cada']} pasos")
 
     with ProcessPoolExecutor(max_workers=cfg_final["procesos_en_paralelo"]) as pool:
         futuros = [pool.submit(ejecutar_uno, f"{m} semilla {s}", config["entorno"], cfg,
-                               m == "ddqn", s, carpeta_base / m) for m, s in pendientes]
+                               m == "ddqn", s, carpeta_base / f"{m}{sufijo}")
+                   for m, s in pendientes]
         for i, futuro in enumerate(as_completed(futuros), start=1):
             print(f"  [{i}/{len(pendientes)}] terminado: {futuro.result()}", flush=True)
-    print("Comparación final terminada.")
+    print("Experimento terminado.")

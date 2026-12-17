@@ -4,8 +4,10 @@ Genera en figuras/:
   curvas_aprendizaje.png  - DQN, Double DQN y baselines en el mismo gráfico
   barrido.png             - retorno final para cada valor de los 2 hiperparámetros
   valores_q.png           - Q medio estimado durante el entrenamiento (sobrestimación)
+  validacion_barrido.png  - DQN con la config. elegida frente a la config. por defecto
 y en resultados/:
   tabla_final.csv y tabla_final.tex - métricas de evaluación de cada método
+  validacion_barrido.csv            - comparación por parejas (misma semilla)
 
 Uso:  python graficas.py   (no entrena nada, tarda unos segundos)
 """
@@ -42,9 +44,27 @@ def dibujar_baselines(ax):
                label=f'Siempre "UP" ({siempre_up.mean():.0f})')
 
 
-def cargar(metodo, tipo):
+def cargar(metodo, tipo, carpeta="resultados/final"):
     """Lista con un DataFrame por semilla (tipo = 'historial' o 'evaluaciones')."""
-    return [pd.read_csv(f"resultados/final/{metodo}/{tipo}_s{s}.csv") for s in SEMILLAS]
+    return [pd.read_csv(f"{carpeta}/{metodo}/{tipo}_s{s}.csv") for s in SEMILLAS]
+
+
+def resumen_final(metodo, carpeta="resultados/final"):
+    """Fila de la tabla final con las métricas de evaluación de un método."""
+    finales = [json.load(open(f"{carpeta}/{metodo}/final_s{s}.json", encoding="utf-8"))
+               for s in SEMILLAS]
+    todos = np.concatenate([f["retornos_eval_final"] for f in finales])   # 10 episodios x semilla
+    medias_semilla = [f["retorno_medio"] for f in finales]
+    # eficiencia de muestras: primer paso en que la evaluación intermedia llega al umbral
+    pasos_umbral = []
+    for e in cargar(metodo, "evaluaciones", carpeta):
+        llega = e[e["retorno_medio"] >= UMBRAL]
+        pasos_umbral.append(llega["paso"].iloc[0] if len(llega) else np.nan)
+    return {"Retorno medio": todos.mean(), "Desv. típica": todos.std(),
+            "Desv. entre semillas": np.std(medias_semilla), "Mejor episodio": todos.max(),
+            "Pasos hasta umbral": np.nanmean(pasos_umbral),
+            "Minutos por ejecución": np.mean([f["minutos_entrenamiento"] for f in finales]),
+            "Episodios": len(todos)}, medias_semilla
 
 
 # ======================================================== 1. curvas de aprendizaje
@@ -142,20 +162,59 @@ filas = [{"Método": "Aleatorio", "Retorno medio": aleatorio.mean(), "Desv. típ
           "Desv. entre semillas": np.nan, "Mejor episodio": siempre_up.max(),
           "Pasos hasta umbral": np.nan, "Minutos por ejecución": np.nan, "Episodios": len(siempre_up)}]
 for m, nombre in METODOS.items():
-    finales = [json.load(open(f"resultados/final/{m}/final_s{s}.json", encoding="utf-8"))
-               for s in SEMILLAS]
-    todos = np.concatenate([f["retornos_eval_final"] for f in finales])   # 10 episodios x semilla
-    medias_semilla = [f["retorno_medio"] for f in finales]
-    # eficiencia de muestras: primer paso en que la evaluación intermedia llega al umbral
-    pasos_umbral = []
-    for e in cargar(m, "evaluaciones"):
-        llega = e[e["retorno_medio"] >= UMBRAL]
-        pasos_umbral.append(llega["paso"].iloc[0] if len(llega) else np.nan)
-    filas.append({"Método": nombre, "Retorno medio": todos.mean(), "Desv. típica": todos.std(),
-                  "Desv. entre semillas": np.std(medias_semilla), "Mejor episodio": todos.max(),
-                  "Pasos hasta umbral": np.nanmean(pasos_umbral),
-                  "Minutos por ejecución": np.mean([f["minutos_entrenamiento"] for f in finales]),
-                  "Episodios": len(todos)})
+    fila, _ = resumen_final(m)
+    filas.append({"Método": nombre, **fila})
+
+# ======================================================== 5. validación del barrido
+# DQN con la configuración por defecto (solo si ya se ha entrenado con --validacion)
+CARPETA_VAL = "resultados/validacion"
+if Path(f"{CARPETA_VAL}/dqn_defecto/final_s{SEMILLAS[-1]}.json").exists():
+    defecto = config["validacion"]["hiperparametros"]
+    fila, medias_defecto = resumen_final("dqn_defecto", CARPETA_VAL)
+    filas.append({"Método": "DQN (config. por defecto)", **fila})
+
+    # (a) comparación por parejas: misma semilla, solo cambian los hiperparámetros
+    _, medias_elegida = resumen_final("dqn")
+    parejas = pd.DataFrame({"semilla": SEMILLAS, "elegida": medias_elegida,
+                            "por_defecto": medias_defecto})
+    parejas["diferencia"] = parejas["elegida"] - parejas["por_defecto"]
+    parejas.to_csv("resultados/validacion_barrido.csv", index=False)
+    print("Validación del barrido (retorno final con epsilon=0, por semilla):")
+    print(parejas.round(1).to_string(index=False), "\n")
+
+    # (b) figura: evaluación con ε = 0 de las dos configuraciones a lo largo de 1 M de pasos
+    VERDE = "#00b894"
+    series = [("dqn", "resultados/final", COLORES["dqn"], "o",
+               f"Elegida (lr {elegidos['lr']:g}, objetivo cada {elegidos['actualizar_objetivo_cada']})"),
+              ("dqn_defecto", CARPETA_VAL, VERDE, "s",
+               f"Por defecto (lr {defecto['lr']:g}, objetivo cada {defecto['actualizar_objetivo_cada']})")]
+    fig, ax = plt.subplots(figsize=(8, 4.2))
+    for carpeta_m, carpeta, color, marcador, etiqueta in series:
+        evals = cargar(carpeta_m, "evaluaciones", carpeta)
+        pasos = evals[0]["paso"]
+        valores = np.array([e["retorno_medio"] for e in evals])
+        media, std = valores.mean(axis=0), valores.std(axis=0)
+        ax.plot(pasos, media, color=color, lw=2, marker=marcador, ms=5, label=etiqueta)
+        ax.fill_between(pasos, media - std, media + std, color=color, alpha=0.2, lw=0)
+        ax.annotate(f"{media[-1]:.0f}",           # valor final junto a cada curva
+                    (pasos.iloc[-1], media[-1]), xytext=(6, 0), textcoords="offset points",
+                    va="center", fontsize=9)
+    ax.axvline(config["barrido"]["pasos_totales"], color="black", lw=1, ls="-.")
+    ax.annotate("Fin del barrido\n(aquí se eligió)", (config["barrido"]["pasos_totales"], 0.98),
+                xycoords=("data", "axes fraction"), xytext=(5, 0), textcoords="offset points",
+                fontsize=8, va="top")
+    dibujar_baselines(ax)
+    ax.set_xlabel("Pasos del agente (millones)")
+    ax.xaxis.set_major_formatter(lambda x, _: f"{x / 1e6:.2f}".rstrip("0").rstrip("."))
+    ax.set_ylabel("Retorno de evaluación, ε = 0 (puntos)")
+    ax.set_title(f"Validación del barrido: DQN con 1 M de pasos · media ± desv. típica de "
+                 f"{len(SEMILLAS)} semillas", loc="left", fontsize=11)
+    fig.tight_layout(rect=(0, 0.1, 1, 1))     # hueco abajo para la leyenda
+    fig.legend(*ax.get_legend_handles_labels(), loc="lower center", ncol=2,
+               fontsize=8, frameon=False)
+    fig.savefig("figuras/validacion_barrido.png", dpi=200)
+    plt.close(fig)
+
 tabla = pd.DataFrame(filas)
 tabla.to_csv("resultados/tabla_final.csv", index=False)
 tabla.to_latex("resultados/tabla_final.tex", index=False, float_format="%.0f", na_rep="--")
