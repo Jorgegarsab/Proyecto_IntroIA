@@ -26,6 +26,18 @@ Evaluación final con ε = 0: 10 episodios × 3 semillas por método. 1 M de pas
 
 Más figuras en `figuras/` (barrido de hiperparámetros y valores Q) y vídeos del agente en `videos/`.
 
+### Validación del barrido
+
+Después de la comparación final se comprobó si los hiperparámetros elegidos con el barrido corto
+(250 000 pasos, 1 semilla) siguen siendo mejores con 1 M de pasos. La hipótesis y el criterio se
+fijaron antes de entrenar (ver `config/config.yaml`, sección `validacion`). **La hipótesis no se
+cumple:** DQN con la configuración por defecto (lr 0,0001, red objetivo cada 1000) obtiene
+**987 ± 352** frente a 686 ± 104 de la elegida, y gana en las 3 semillas
+(`resultados/validacion_barrido.csv`). La elegida aprende más rápido al principio, pero a partir de
+unos 650 000 pasos la de por defecto la supera (`figuras/validacion_barrido.png`).
+Esto no cambia la comparación DQN frente a Double DQN, que se hizo con la misma configuración para
+los dos métodos; Double DQN no se entrenó con la configuración por defecto.
+
 ## Hardware y coste
 
 - **GPU:** NVIDIA RTX 5060 Laptop (8 GB). Se usó GPU (CUDA 12.8); el código también funciona en CPU, pero mucho más lento.
@@ -59,8 +71,9 @@ Todos los scripts se ejecutan desde la carpeta raíz del repositorio. Toda la co
 | 1 | `python explorar_entorno.py` | Describe el entorno y mide los baselines (5 semillas × 10 episodios) | 1 min |
 | 2 | `python barrido.py` | Barrido de `lr` y frecuencia de la red objetivo (9 ejecuciones de 250 000 pasos) | 45 min |
 | 3 | `python experimento_final.py` | DQN y Double DQN, 3 semillas, 1 M de pasos | 2 h |
-| 4 | `python graficas.py` | Figuras en `figuras/` y tabla final en `resultados/` | segundos |
-| 5 | `python ver_agente.py --modelo resultados/final/ddqn/modelo_s0.pt` | Ver jugar a un agente (ventana + vídeo MP4) | 1 min |
+| 4 | `python experimento_final.py --validacion` | Validación del barrido: DQN con la configuración por defecto, 3 semillas, 1 M de pasos | 50 min |
+| 5 | `python graficas.py` | Figuras en `figuras/` y tabla final en `resultados/` | segundos |
+| 6 | `python ver_agente.py --modelo resultados/final/ddqn/modelo_s0.pt` | Ver jugar a un agente (ventana + vídeo MP4) | 1 min |
 
 `barrido.py` y `experimento_final.py` aceptan `--prueba` para hacer una ejecución corta de comprobación (~1 min).
 Si se interrumpen, al volver a ejecutarlos se saltan las ejecuciones que ya terminaron.
@@ -86,6 +99,8 @@ resultados/               resultados en crudo (CSV/JSON) y modelos finales (.pt)
   baseline_*.csv/json       baselines
   barrido/                  una carpeta por configuración + resumen_barrido.csv
   final/dqn, final/ddqn     historial, evaluaciones, modelo y JSON final por semilla
+  validacion/dqn_defecto    lo mismo para la validación del barrido
+  validacion_barrido.csv    comparación por semilla: configuración elegida frente a por defecto
   tabla_final.csv/.tex      tabla de métricas
 figuras/                  figuras de la memoria
 videos/                   vídeos del agente (aleatorio, distintas fases y final)
