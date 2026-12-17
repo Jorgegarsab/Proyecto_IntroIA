@@ -1,0 +1,12 @@
+A.L.E: Arcade Learning Environment (version 0.10.1+6a7e0ae)
+[Powered by Stella]
+A.L.E: Arcade Learning Environment (version 0.10.1+6a7e0ae)
+[Powered by Stella]
+A.L.E: Arcade Learning Environment (version 0.10.1+6a7e0ae)
+[Powered by Stella]
+3 entrenamientos de 1000000 pasos | pendientes: 3 | 3 a la vez
+lr = 0.0001 | red objetivo cada 1000 pasos
+  [1/3] terminado: dqn semilla 0
+  [2/3] terminado: dqn semilla 1
+  [3/3] terminado: dqn semilla 2
+Experimento terminado.
