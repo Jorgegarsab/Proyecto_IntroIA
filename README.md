@@ -1,16 +1,119 @@
-# Proyecto_IntroIA — Aprendizaje por refuerzo en Atari Assault
+# Proyecto_IntroIA: DQN y Double DQN en Atari Assault
 
-Trabajo final de Introducción a la Inteligencia Artificial (UMH, curso 2026/27).
-Agente DQN (y Double DQN) entrenado desde la imagen en `ALE/Assault-v5`.
+Trabajo final de **Introducción a la Inteligencia Artificial** (Grado en Ciencia de Datos e IA, UMH, curso 2026/27).
 
-*(README en construcción: se completará con instrucciones de reproducción.)*
+Un agente aprende a jugar a **Assault** (Atari 2600, `ALE/Assault-v5`) a partir de la imagen.
+Se comparan dos métodos programados desde cero con PyTorch (sin Stable-Baselines3):
 
-## Hardware
-- GPU: NVIDIA RTX 5060 Laptop (8 GB) · CPU: AMD Ryzen 7 260 · RAM: 32 GB · Windows 11, Python 3.12
+- **DQN** (Mnih et al., 2015), visto en clase.
+- **Double DQN** (van Hasselt, Guez y Silver, 2016), no visto en clase. Solo cambia el cálculo del objetivo:
+  la red online elige la acción siguiente y la red objetivo la evalúa, lo que reduce la sobrestimación de Q.
+
+Baselines: agente aleatorio y política fija "siempre UP".
+
+## Resultados
+
+Evaluación final con ε = 0: 10 episodios × 3 semillas por método. 1 M de pasos de entrenamiento por ejecución.
+
+| Método | Retorno medio ± desv. típica | Mejor episodio |
+|---|---|---|
+| Aleatorio | 246 ± 75 | 399 |
+| Siempre "UP" | 294 ± 111 | 420 |
+| DQN | 686 ± 104 | 829 |
+| **Double DQN** | **805 ± 148** | **1321** |
+
+![Curvas de aprendizaje](figuras/curvas_aprendizaje.png)
+
+Más figuras en `figuras/` (barrido de hiperparámetros y valores Q) y vídeos del agente en `videos/`.
+
+## Hardware y coste
+
+- **GPU:** NVIDIA RTX 5060 Laptop (8 GB). Se usó GPU (CUDA 12.8); el código también funciona en CPU, pero mucho más lento.
+- **CPU:** AMD Ryzen 7 260 · **RAM:** 32 GB · Windows 11 · Python 3.12.
+- **Coste por ejecución:** unos 48 min por cada 1 M de pasos, con 3 ejecuciones a la vez en la GPU.
+  Cada ejecución usa unos 7 GB de RAM (memoria de repetición de 100 000 transiciones).
 
 ## Instalación
+
 ```bash
+git clone https://github.com/Jorgegarsab/Proyecto_IntroIA.git
+cd Proyecto_IntroIA
 python -m venv venv
-venv\Scripts\activate
+venv\Scripts\activate          # en Linux/Mac: source venv/bin/activate
 python -m pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cu128
 ```
+
+Notas:
+- `torch==2.11.0+cu128` es la versión de PyTorch para CUDA 12.8, necesaria para las GPU RTX serie 50.
+  Sin GPU NVIDIA se puede instalar `torch==2.11.0` normal.
+- Se fija `ale-py==0.10.1` porque en el equipo de desarrollo el Control de aplicaciones de Windows
+  bloqueaba las versiones 0.12.1 y 0.9.1.
+
+## Cómo reproducir los experimentos
+
+Todos los scripts se ejecutan desde la carpeta raíz del repositorio. Toda la configuración
+(entorno, hiperparámetros, semillas y barrido) está en [`config/config.yaml`](config/config.yaml).
+
+| Paso | Comando | Qué hace | Tiempo aprox. |
+|---|---|---|---|
+| 1 | `python explorar_entorno.py` | Describe el entorno y mide los baselines (5 semillas × 10 episodios) | 1 min |
+| 2 | `python barrido.py` | Barrido de `lr` y frecuencia de la red objetivo (9 ejecuciones de 250 000 pasos) | 45 min |
+| 3 | `python experimento_final.py` | DQN y Double DQN, 3 semillas, 1 M de pasos | 2 h |
+| 4 | `python graficas.py` | Figuras en `figuras/` y tabla final en `resultados/` | segundos |
+| 5 | `python ver_agente.py --modelo resultados/final/ddqn/modelo_s0.pt` | Ver jugar a un agente (ventana + vídeo MP4) | 1 min |
+
+`barrido.py` y `experimento_final.py` aceptan `--prueba` para hacer una ejecución corta de comprobación (~1 min).
+Si se interrumpen, al volver a ejecutarlos se saltan las ejecuciones que ya terminaron.
+
+También se puede entrenar una sola ejecución:
+```bash
+python dqn.py --metodo dqn  --semilla 0
+python dqn.py --metodo ddqn --semilla 0 --pasos 20000 --nombre prueba
+```
+
+## Estructura del repositorio
+
+```
+config/config.yaml        configuración de todos los experimentos
+entorno.py                creación del entorno con el preprocesado de Atari
+explorar_entorno.py       descripción del entorno y baselines
+dqn.py                    DQN y Double DQN: red, memoria de repetición y entrenamiento
+barrido.py                barrido de hiperparámetros
+experimento_final.py      comparación final con varias semillas
+graficas.py               figuras y tabla final
+ver_agente.py             visualización y vídeo de un agente
+resultados/               resultados en crudo (CSV/JSON) y modelos finales (.pt)
+  baseline_*.csv/json       baselines
+  barrido/                  una carpeta por configuración + resumen_barrido.csv
+  final/dqn, final/ddqn     historial, evaluaciones, modelo y JSON final por semilla
+  tabla_final.csv/.tex      tabla de métricas
+figuras/                  figuras de la memoria
+videos/                   vídeos del agente (aleatorio, distintas fases y final)
+```
+
+Los modelos intermedios (`checkpoints/`) y los del barrido no se suben por tamaño;
+se regeneran al ejecutar los experimentos.
+
+## Formulación del MDP (resumen)
+
+- **Estado:** las 4 últimas imágenes en gris de 84×84 (`(4, 84, 84)`, uint8).
+- **Acciones:** 7 discretas (NOOP, FIRE, UP, RIGHT, LEFT, RIGHTFIRE, LEFTFIRE), repetidas 4 fotogramas.
+- **Recompensa:** puntos del juego (21 por enemigo). Para aprender se recorta a su signo (0 o 1).
+- **γ = 0,99.** Estocasticidad: *sticky actions* (p = 0,25) y de 0 a 30 NOOP al inicio.
+- **Fin:** al perder las 4 vidas. **Truncamiento:** 108 000 fotogramas.
+
+## Reproducibilidad
+
+Semillas fijadas en Python, NumPy, PyTorch y el entorno (`config.yaml`). Las operaciones
+de la GPU (cuDNN) no son totalmente deterministas, por lo que repetir un entrenamiento puede dar
+resultados ligeramente distintos.
+
+## Referencias
+
+- Mnih, V. et al. (2015). Human-level control through deep reinforcement learning. *Nature*, 518, 529-533.
+- van Hasselt, H., Guez, A. y Silver, D. (2016). Deep Reinforcement Learning with Double Q-learning. *AAAI*.
+- Machado, M. C. et al. (2018). Revisiting the Arcade Learning Environment. *JAIR*, 61, 523-562.
+
+## Uso de IA
+
+Se usó Claude (Anthropic) como asistente de programación. Los detalles están en la memoria.

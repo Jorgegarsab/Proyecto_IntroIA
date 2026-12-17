@@ -1,7 +1,7 @@
 venv/
 __pycache__/
 *.pyc
-# Checkpoints intermedios pesados (los modelos finales sí se suben)
+# Checkpoints intermedios pesados (los modelos finales si se suben)
 checkpoints/
 # Modelos del barrido (solo se suben los de la comparacion final)
 resultados/barrido/*/modelo_*.pt
