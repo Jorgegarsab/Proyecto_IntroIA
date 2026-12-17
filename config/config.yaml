@@ -49,3 +49,18 @@ final:
   hiperparametros_elegidos:
     lr: 0.00025                    # mejor del barrido: 710 ± 87
     actualizar_objetivo_cada: 5000 # mejor del barrido: 590 ± 157
+
+# Validación del barrido (añadida después de la comparación final).
+# Hipótesis, fijada ANTES de entrenar: la configuración elegida con el barrido
+# de 250 mil pasos (lr 0.00025, red objetivo cada 5000) también es mejor que la
+# configuración por defecto (lr 0.0001, red objetivo cada 1000) con 1 M de pasos.
+# Criterio: retorno medio en la evaluación final con ε = 0, mismas 3 semillas,
+# comparado por parejas con resultados/final/dqn. Pase lo que pase, la
+# comparación DQN vs Double DQN no se modifica.
+validacion:
+  metodos: ["dqn"]
+  semillas: [0, 1, 2]
+  procesos_en_paralelo: 3
+  hiperparametros:
+    lr: 0.0001                     # valor por defecto (sección 'dqn')
+    actualizar_objetivo_cada: 1000 # valor por defecto (sección 'dqn')
