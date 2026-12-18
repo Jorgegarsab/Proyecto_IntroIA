@@ -96,10 +96,11 @@ for ax, titulo in [(ax1, "(a) Durante el entrenamiento (política ε-voraz)"),
     ax.set_xlabel("Pasos del agente (millones)")
     ax.xaxis.set_major_formatter(lambda x, _: f"{x / 1e6:.2f}".rstrip("0").rstrip("."))
 ax1.set_ylabel("Retorno por episodio (puntos)")
-ax1.legend(loc="lower right", fontsize=8, frameon=False)
 fig.suptitle(f"Curvas de aprendizaje en Assault · media ± desviación típica entre {len(SEMILLAS)} semillas",
              x=0.01, ha="left", fontsize=11)
-fig.tight_layout()
+fig.tight_layout(rect=(0, 0.07, 1, 1))     # deja hueco abajo para la leyenda
+fig.legend(*ax1.get_legend_handles_labels(), loc="lower center", ncol=4,
+           fontsize=9, frameon=False)
 fig.savefig("figuras/curvas_aprendizaje.png", dpi=200)
 plt.close(fig)
 
