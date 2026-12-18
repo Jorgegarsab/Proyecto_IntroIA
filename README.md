@@ -73,7 +73,8 @@ Todos los scripts se ejecutan desde la carpeta raíz del repositorio. Toda la co
 | 3 | `python experimento_final.py` | DQN y Double DQN, 3 semillas, 1 M de pasos | 2 h |
 | 4 | `python experimento_final.py --validacion` | Validación del barrido: DQN con la configuración por defecto, 3 semillas, 1 M de pasos | 50 min |
 | 5 | `python graficas.py` | Figuras en `figuras/` y tabla final en `resultados/` | segundos |
-| 6 | `python ver_agente.py --modelo resultados/final/ddqn/modelo_s0.pt` | Ver jugar a un agente (ventana + vídeo MP4) | 1 min |
+| 6 | `python reevaluar.py` | Vuelve a evaluar los modelos entrenados con 50 partidas nuevas por modelo | 4 min |
+| 7 | `python ver_agente.py --modelo resultados/final/ddqn/modelo_s0.pt` | Ver jugar a un agente (ventana + vídeo MP4) | 1 min |
 
 `barrido.py` y `experimento_final.py` aceptan `--prueba` para hacer una ejecución corta de comprobación (~1 min).
 Si se interrumpen, al volver a ejecutarlos se saltan las ejecuciones que ya terminaron.
@@ -94,6 +95,7 @@ dqn.py                    DQN y Double DQN: red, memoria de repetición y entren
 barrido.py                barrido de hiperparámetros
 experimento_final.py      comparación final con varias semillas
 graficas.py               figuras y tabla final
+reevaluar.py              comprobación de los modelos finales con más partidas
 ver_agente.py             visualización y vídeo de un agente
 resultados/               resultados en crudo (CSV/JSON) y modelos finales (.pt)
   baseline_*.csv/json       baselines
@@ -101,6 +103,7 @@ resultados/               resultados en crudo (CSV/JSON) y modelos finales (.pt)
   final/dqn, final/ddqn     historial, evaluaciones, modelo y JSON final por semilla
   validacion/dqn_defecto    lo mismo para la validación del barrido
   validacion_barrido.csv    comparación por semilla: configuración elegida frente a por defecto
+  reevaluacion.csv          retornos de las 50 partidas nuevas por modelo
   tabla_final.csv/.tex      tabla de métricas
 figuras/                  figuras de la memoria
 videos/                   vídeos del agente (aleatorio, distintas fases y final)
