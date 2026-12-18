@@ -114,7 +114,7 @@ se regeneran al ejecutar los experimentos.
 - **Estado:** las 4 últimas imágenes en gris de 84×84 (`(4, 84, 84)`, uint8).
 - **Acciones:** 7 discretas (NOOP, FIRE, UP, RIGHT, LEFT, RIGHTFIRE, LEFTFIRE), repetidas 4 fotogramas.
 - **Recompensa:** puntos del juego (21 por enemigo). Para aprender se recorta a su signo (0 o 1).
-- **γ = 0,99.** Estocasticidad: *sticky actions* (p = 0,25) y de 0 a 30 NOOP al inicio.
+- **γ = 0,99.** Estocasticidad: *sticky actions* (p = 0,25) y de 1 a 30 NOOP al inicio.
 - **Fin:** al perder las 4 vidas. **Truncamiento:** 108 000 fotogramas.
 
 ## Reproducibilidad

@@ -26,7 +26,7 @@ def crear_entorno(cfg, render_mode=None):
     )
     # 1) repite cada acción 'frame_skip' veces y suma la recompensa
     # 2) pasa la imagen a escala de grises y la reduce a 84x84
-    # 3) noop_max=30: al empezar hace entre 0 y 30 NOOP al azar (inicios distintos)
+    # 3) noop_max=30: al empezar hace entre 1 y 30 NOOP al azar (inicios distintos)
     env = AtariPreprocessing(
         env,
         frame_skip=cfg["frame_skip"],
