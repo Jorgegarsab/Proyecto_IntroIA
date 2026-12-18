@@ -20,7 +20,7 @@ Evaluación final con ε = 0: 10 episodios × 3 semillas por método. 1 M de pas
 | Aleatorio | 246 ± 75 | 399 |
 | Siempre "UP" | 294 ± 111 | 420 |
 | DQN | 686 ± 104 | 829 |
-| **Double DQN** | **805 ± 148** | **1321** |
+| **Double DQN** | **805 ± 147** | **1321** |
 
 ![Curvas de aprendizaje](figuras/curvas_aprendizaje.png)
 
